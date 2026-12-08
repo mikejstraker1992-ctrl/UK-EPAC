@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-eapc-inspector-v4';
+const CACHE_NAME = 'uk-eapc-inspector-v5';
 const ASSETS = [
   './',
   './index.html',

@@ -400,7 +400,7 @@
       gap: 0.5rem;
     }
 
-    /* Email Findings Modal */
+    /* Email Preview Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -554,8 +554,9 @@
         Tick each requirement below to verify full EAPC compliance. Any single failed requirement removes EAPC exemption.
       </div>
       <div class="verdict-actions">
-        <button type="button" class="btn-email" onclick="openEmailModal()">&#9993; Email Findings</button>
+        <button type="button" class="btn-email" onclick="emailFindingsDirect()">&#9993; Email Findings</button>
         <button type="button" class="btn-new-epac" onclick="checkNewEpac()">&#8635; Check a New EPAC</button>
+        <button type="button" onclick="openEmailModal()">Preview / Edit Email</button>
       </div>
     </section>
 
@@ -598,14 +599,14 @@
 
     <main id="rulesContainer"></main>
 
-    <!-- Bottom Action Bar for Convenience After Scrolling -->
+    <!-- Bottom Action Bar -->
     <section class="panel" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
       <div>
         <strong>Finished inspecting this cycle?</strong>
-        <div style="font-size:0.86rem; color:var(--text-muted);">Generate a full legal explanation email or clear the form for another cycle.</div>
+        <div style="font-size:0.86rem; color:var(--text-muted);">Open your default email app with all failed checks &amp; legal reasons, or reset to check a new EPAC.</div>
       </div>
       <div class="btn-row">
-        <button type="button" class="btn-email" onclick="openEmailModal()">&#9993; Email Findings</button>
+        <button type="button" class="btn-email" onclick="emailFindingsDirect()">&#9993; Email Findings</button>
         <button type="button" class="btn-new-epac" onclick="checkNewEpac()">&#8635; Check a New EPAC</button>
       </div>
     </section>
@@ -731,11 +732,11 @@
     </footer>
   </div>
 
-  <!-- Email Findings Modal -->
+  <!-- Optional Preview / Edit Email Modal -->
   <div id="emailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="emailModalTitle">Email Inspection Findings</h2>
+        <h2 id="emailModalTitle">Preview / Edit Legal Email</h2>
         <button type="button" onclick="closeEmailModal()">&#10005; Close</button>
       </div>
 
@@ -762,7 +763,7 @@
 
       <div class="modal-footer">
         <button type="button" onclick="copyEmailText()">Copy Email Text</button>
-        <button type="button" class="btn-primary" onclick="launchMailClient()">Open in Email App</button>
+        <button type="button" class="btn-primary" onclick="launchMailClient()">Open in Default Email App</button>
         <button type="button" class="btn-new-epac" onclick="closeEmailModal(); checkNewEpac();">&#8635; Check a New EPAC</button>
       </div>
     </div>
@@ -945,6 +946,14 @@
 
     function resetAll() {
       state.answers = {};
+      state.mode = 'tick';
+      state.showAllNotes = true;
+      const catEl = document.getElementById('categoryFilter');
+      const searchEl = document.getElementById('searchInput');
+      const bikeDescEl = document.getElementById('bikeDescInput');
+      if (catEl) catEl.value = 'ALL';
+      if (searchEl) searchEl.value = '';
+      if (bikeDescEl) bikeDescEl.value = '';
       saveState();
       renderRules();
       updateVerdict();
@@ -952,13 +961,6 @@
 
     function checkNewEpac() {
       resetAll();
-      const catEl = document.getElementById('categoryFilter');
-      const searchEl = document.getElementById('searchInput');
-      const bikeDescEl = document.getElementById('bikeDescInput');
-      if (catEl) catEl.value = 'ALL';
-      if (searchEl) searchEl.value = '';
-      if (bikeDescEl) bikeDescEl.value = '';
-      renderRules();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1141,7 +1143,6 @@
       document.getElementById(tabId).classList.add('active');
     }
 
-    /* Build detailed legal email explaining why the cycle is not road-legal (or summarizing status) */
     function buildEmailContent() {
       const rules = getAllRules();
       const failRules = rules.filter(r => state.answers[r.id] === 'fail');
@@ -1176,7 +1177,7 @@
         body.push('- Driving Licence (Road Traffic Act 1988, s.87(1)): Riding without the appropriate moped/motorcycle licence entitlement and CBT carries 3 to 6 penalty points and a fine.');
         body.push('- Registration, Tax & Helmet (VERA 1994 / Motor Cycles (Protective Helmets) Regs 1998): Unregistered, untaxed motor vehicles without type approval and an approved motorcycle helmet (ECE 22.05/22.06) cannot lawfully be used on public roads.');
         body.push('');
-        body.push('Note: Non-compliant electric cycles may only be ridden on private land where the public has no access and with the landowner's explicit permission.');
+        body.push("Note: Non-compliant electric cycles may only be ridden on private land where the public has no access and with the landowner's explicit permission.");
       } else if (uncheckedRules.length === 0 && passRules.length > 0) {
         subject = `UK EAPC Compliance Findings: Cycle Verified Road-Legal${bikeDesc ? ' (' + bikeDesc + ')' : ''}`;
         body.push('Hello,');
@@ -1205,8 +1206,14 @@
       body.push('');
       body.push('Kind regards,');
 
-      return { subject, body: body.join('
-') };
+      return { subject, body: body.join('\n') };
+    }
+
+    /* Direct 1-tap open in the device's default email app */
+    function emailFindingsDirect() {
+      const { subject, body } = buildEmailContent();
+      const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
     }
 
     function openEmailModal() {
@@ -1227,9 +1234,7 @@
     function copyEmailText() {
       const subject = document.getElementById('emailSubjectInput').value;
       const body = document.getElementById('emailBodyInput').value;
-      const fullText = `Subject: ${subject}
-
-${body}`;
+      const fullText = `Subject: ${subject}\n\n${body}`;
       navigator.clipboard.writeText(fullText).then(() => {
         alert('Email subject and legal explanation copied to clipboard.');
       }).catch(() => {
@@ -1249,9 +1254,7 @@ ${body}`;
 
     function copyReport() {
       const { subject, body } = buildEmailContent();
-      navigator.clipboard.writeText(`${subject}
-
-${body}`).then(() => {
+      navigator.clipboard.writeText(`${subject}\n\n${body}`).then(() => {
         alert('Legal summary copied to clipboard.');
       }).catch(() => {
         alert('Unable to access clipboard automatically.');
