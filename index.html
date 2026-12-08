@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK EAPC / EPAC Law & Compliance Inspector</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dbe2ea;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --pass: #15803d;
+      --pass-bg: #dcfce7;
+      --pass-border: #86efac;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --fail-border: #fca5a5;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+      --na: #475569;
+      --na-bg: #e2e8f0;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 1.75rem 1.5rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    header.app-header h1 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.01em;
+    }
+    header.app-header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      max-width: 860px;
+    }
+    .terminology-pill {
+      display: inline-block;
+      margin-top: 0.75rem;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    /* Sticky Verdict Banner */
+    .verdict-sticky {
+      position: sticky;
+      top: 0.5rem;
+      z-index: 50;
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      border: 2px solid var(--warn-border);
+      background: var(--warn-bg);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      transition: all 0.2s ease;
+    }
+    .verdict-sticky.is-lawful {
+      background: var(--pass-bg);
+      border-color: var(--pass-border);
+    }
+    .verdict-sticky.is-unlawful {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+    }
+    .verdict-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .verdict-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .verdict-sticky.is-lawful .verdict-title { color: var(--pass); }
+    .verdict-sticky.is-unlawful .verdict-title { color: var(--fail); }
+    .verdict-sticky.is-incomplete .verdict-title { color: var(--warn); }
+
+    .verdict-stats {
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.75);
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+    }
+    .verdict-detail {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: #1f2937;
+    }
+    .verdict-detail ul {
+      margin: 0.35rem 0 0 1.2rem;
+      padding: 0;
+    }
+
+    /* Toolbar & Presets */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 0.65rem 0;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.48rem 0.85rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #e2e8f0; }
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-danger {
+      color: var(--fail);
+      border-color: var(--fail-border);
+      background: #fff5f5;
+    }
+    button.btn-danger:hover { background: var(--fail-bg); }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    input[type="text"], select, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Checklist Cards */
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid #94a3b8;
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin-bottom: 0.8rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .rule-card.state-pass {
+      border-left-color: var(--pass);
+    }
+    .rule-card.state-fail {
+      border-left-color: var(--fail);
+      background: #fffafa;
+      border-color: var(--fail-border);
+    }
+    .rule-card.state-na {
+      border-left-color: var(--na);
+      opacity: 0.88;
+    }
+
+    .rule-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .rule-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      margin-bottom: 0.3rem;
+    }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 5px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-law {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .rule-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem 0;
+    }
+    .rule-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Toggle Controls */
+    .tick-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+      padding: 0.4rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    .tick-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--pass);
+      cursor: pointer;
+    }
+
+    .audit-group {
+      display: inline-flex;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .audit-group button {
+      border: none;
+      border-radius: 0;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.8rem;
+      background: var(--surface-alt);
+    }
+    .audit-group button.active-pass { background: var(--pass); color: #fff; }
+    .audit-group button.active-fail { background: var(--fail); color: #fff; }
+    .audit-group button.active-na { background: var(--na); color: #fff; }
+
+    /* Legal Explanation Box */
+    .law-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+    }
+    .rule-card.state-fail .law-box {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: #7f1d1d;
+    }
+    .rule-card.state-pass .law-box {
+      background: #f0fdf4;
+      border-color: var(--pass-border);
+      color: #14532d;
+    }
+    .law-box strong { display: block; margin-bottom: 0.2rem; }
+
+    .rule-actions {
+      margin-top: 0.6rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* Tabs for Reference Guide */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 0.6rem 0.95rem;
+      color: var(--text-muted);
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #eff6ff;
+    }
+    .tab-panel { display: none; font-size: 0.92rem; }
+    .tab-panel.active { display: block; }
+    .tab-panel h3 { margin-top: 0; font-size: 1.05rem; }
+    .tab-panel table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.87rem;
+    }
+    .tab-panel th, .tab-panel td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+    .tab-panel th { background: var(--surface-alt); }
+
+    .custom-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+    }
+    .custom-form textarea { grid-column: 1 / -1; min-height: 64px; }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 1.5rem 0 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .rule-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <h1>UK EAPC / EPAC Law &amp; Compliance Inspector</h1>
+      <p>
+        Interactive legal checker for Electrically Assisted Pedal Cycles (EAPCs) in Great Britain (with Northern Ireland alignment notes).
+        Tick or audit each statutory requirement to confirm whether an e-bike is road-legal as a pedal cycle or classified as an unregistered motor vehicle.
+      </p>
+      <div class="terminology-pill">
+        <strong>Terminology Note:</strong> EU/BS standard <strong>EPAC</strong> (<em>BS EN 15194</em>) corresponds to UK statutory class <strong>EAPC</strong> (<em>SI 1983/1168</em> as amended by <em>SI 2015/24</em> &amp; <em>Road Traffic Act 1988 s.189(1)(c)</em>).
+      </div>
+    </header>
+
+    <!-- Sticky Verdict Banner -->
+    <section id="verdictBanner" class="verdict-sticky is-incomplete" aria-live="polite">
+      <div class="verdict-top">
+        <div class="verdict-title" id="verdictTitle">Incomplete Inspection</div>
+        <div class="verdict-stats" id="verdictStats">0 / 10 Requirements Confirmed</div>
+      </div>
+      <div class="verdict-detail" id="verdictDetail">
+        Tick each requirement below to verify full EAPC compliance. Any single failed requirement removes EAPC exemption.
+      </div>
+    </section>
+
+    <!-- Controls & Presets -->
+    <section class="panel">
+      <div class="panel-title">Quick Scenario Presets</div>
+      <div class="btn-row">
+        <button type="button" onclick="applyPreset('lawful')">Standard Road-Legal EAPC</button>
+        <button type="button" onclick="applyPreset('derestricted')">Derestricted / &ldquo;Off-Road Switch&rdquo; E-Bike</button>
+        <button type="button" onclick="applyPreset('highpower')">750W / 1000W Hub Motor Kit</button>
+        <button type="button" onclick="applyPreset('throttle')">Post-2016 Unapproved Twist &amp; Go</button>
+        <button type="button" class="btn-danger" onclick="resetAll()">Reset All</button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group">
+          <label for="modeSelect"><strong>Mode:</strong></label>
+          <select id="modeSelect" onchange="changeMode(this.value)">
+            <option value="tick">Tick-Box Mode (Lawful / Unlawful)</option>
+            <option value="audit">Audit Mode (Pass / Fail / N/A)</option>
+          </select>
+
+          <select id="categoryFilter" onchange="renderRules()">
+            <option value="ALL">All Categories</option>
+            <option value="Motor & Power">Motor &amp; Power</option>
+            <option value="Speed & Throttle">Speed &amp; Throttle</option>
+            <option value="Frame & Markings">Frame &amp; Markings</option>
+            <option value="Safety & Road Use">Safety &amp; Road Use</option>
+            <option value="Custom">Custom Rules</option>
+          </select>
+
+          <input type="text" id="searchInput" placeholder="Filter rules or statutes..." oninput="renderRules()" />
+        </div>
+
+        <div class="btn-row">
+          <button type="button" onclick="toggleShowAllExplanations()">Toggle All Legal Notes</button>
+          <button type="button" class="btn-primary" onclick="copyReport()">Copy Legal Summary</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Checklist Container -->
+    <main id="rulesContainer"></main>
+
+    <!-- Add Custom Rule -->
+    <section class="panel">
+      <div class="panel-title">Add Custom Inspection Rule (Saved Locally)</div>
+      <form class="custom-form" onsubmit="addCustomRule(event)">
+        <input type="text" id="customTitle" placeholder="Rule title (e.g., Rear red reflector fitted)" required />
+        <input type="text" id="customLaw" placeholder="Statute / Regulation (e.g., RVLR 1989 Reg 18)" required />
+        <textarea id="customWhy" placeholder="Explain why failing this rule makes the bike unlawful or non-compliant..." required></textarea>
+        <div>
+          <button type="submit" class="btn-primary">+ Add Rule to Checklist</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Statutory Reference Guide -->
+    <section class="panel">
+      <div class="panel-title">UK EAPC Statutory Reference Guide</div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab(event, 'tab-statutes')">Core UK Legislation</button>
+        <button type="button" class="tab-btn" onclick="switchTab(event, 'tab-power')">250W Continuous vs Peak</button>
+        <button type="button" class="tab-btn" onclick="switchTab(event, 'tab-penalties')">Police Seizure &amp; Offences</button>
+        <button type="button" class="tab-btn" onclick="switchTab(event, 'tab-ni')">Speed Pedelecs &amp; NI</button>
+      </div>
+
+      <div id="tab-statutes" class="tab-panel active">
+        <h3>Key Statutory Instruments Governing EAPCs in Great Britain</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Instrument</th>
+              <th>What It Establishes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Road Traffic Act 1988, s.189(1)(c)</strong></td>
+              <td>Exempts compliant Electrically Assisted Pedal Cycles from being treated as &ldquo;motor vehicles&rdquo; for road traffic licensing, registration, VED, and insurance.</td>
+            </tr>
+            <tr>
+              <td><strong>EAPC Regulations 1983 (SI 1983/1168)</strong></td>
+              <td>Original UK regulations defining minimum rider age (14), pedal propulsion requirement, and safety standards.</td>
+            </tr>
+            <tr>
+              <td><strong>EAPC (Amendment) Regulations 2015 (SI 2015/24)</strong></td>
+              <td>Harmonised GB law with EU EPAC rules from 6 April 2015: raised continuous rated power limit from 200W to 250W, set assistance cut-off at 15.5 mph (25 km/h), removed maximum weight limits, allowed tricycles/quadricycles, and mandated Reg 5A manufacturer plates.</td>
+            </tr>
+            <tr>
+              <td><strong>Road Vehicles Lighting Regulations 1989 (SI 1989/1796)</strong></td>
+              <td>Requires front white lamp, rear red lamp, rear red reflector, and amber pedal reflectors when ridden on a road between sunset and sunrise.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tab-power" class="tab-panel">
+        <h3>Continuous Rated Power (250W) vs. Peak Output</h3>
+        <p>
+          Under <strong>Reg 4(b) of SI 1983/1168 (as amended by SI 2015/24)</strong>, the electric motor must have a <strong>maximum continuous rated power not exceeding 250 watts</strong>.
+        </p>
+        <ul>
+          <li><strong>What &ldquo;Continuous Rated Power&rdquo; means:</strong> Under <em>BS EN 15194</em>, this is the mechanical output power the motor can sustain over 30 minutes without exceeding thermal limits—not instantaneous peak wattage during hill climbs.</li>
+          <li><strong>Why high-wattage hub kits fail:</strong> A motor rated at 500W, 750W, or 1000W continuous fails Reg 4(b) even if software-limited to 15.5 mph, because the statutory test is the motor&rsquo;s <em>maximum continuous rated power</em>.</li>
+          <li><strong>Dual-motor setups:</strong> Combined continuous rated power across all motors must not exceed 250W.</li>
+        </ul>
+      </div>
+
+      <div id="tab-penalties" class="tab-panel">
+        <h3>Consequences of Riding a Non-Compliant E-Bike on Public Roads</h3>
+        <p>
+          If an e-bike fails any EAPC requirement, it loses its exemption under <strong>RTA 1988 s.189(1)(c)</strong> and is legally classed as a <strong>moped or motorcycle</strong> (L1e-A / L1e-B). Riding it on a road or public place without full motor vehicle compliance commits multiple offences:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Offence</th>
+              <th>Statutory Provision</th>
+              <th>Typical Penalty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Using a motor vehicle without third-party insurance</td>
+              <td>Road Traffic Act 1988, s.143</td>
+              <td>6&ndash;8 penalty points (applied to any driving licence held or future licence), unlimited fine (typically &pound;300+ fixed penalty), and potential disqualification.</td>
+            </tr>
+            <tr>
+              <td>Police seizure of uninsured/unlicensed vehicle</td>
+              <td>Road Traffic Act 1988, s.165A</td>
+              <td>Immediate roadside seizure; recovery &amp; storage fees or crushing if not reclaimed with valid insurance/ownership.</td>
+            </tr>
+            <tr>
+              <td>Driving otherwise than in accordance with a licence</td>
+              <td>Road Traffic Act 1988, s.87(1)</td>
+              <td>3&ndash;6 penalty points and fine (requires AM/A1/B provisional + CBT).</td>
+            </tr>
+            <tr>
+              <td>No DVLA registration / VED / MOT / Type Approval</td>
+              <td>Vehicle Excise &amp; Registration Act 1994</td>
+              <td>Fine and vehicle prohibition; non-type-approved DIY builds cannot be registered without DVSA MSVA.</td>
+            </tr>
+            <tr>
+              <td>Riding without a motorcycle helmet</td>
+              <td>Motor Cycles (Protective Helmets) Regs 1998</td>
+              <td>Fixed penalty fine (cycle helmets do not satisfy ECE 22.05 / 22.06 motorcycle standards).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tab-ni" class="tab-panel">
+        <h3>Speed Pedelecs (45 km/h) &amp; Northern Ireland Alignment</h3>
+        <ul>
+          <li><strong>Speed Pedelecs (up to 28 mph / 45 km/h, up to 4000W):</strong> Never classified as EAPCs in the UK. They are L1e-B mopeds requiring type approval, DVLA registration, number plate, moped insurance, CBT/licence, and an approved motorcycle/moped helmet, and are banned from cycle tracks.</li>
+          <li><strong>Northern Ireland:</strong> Northern Ireland aligned its legislation with Great Britain via the <em>Electrically Assisted Pedal Cycles (Construction and Use) Regulations (Northern Ireland) 2020 (SR 2020/67)</em>, adopting the same 250W continuous limit, 15.5 mph cut-off, minimum age 14, and Reg 5A plate requirements.</li>
+          <li><strong>Private Land Myth:</strong> An unlawful e-bike may only be ridden on private land where the public has <em>no</em> access and with the landowner&rsquo;s explicit permission. Retail parks, towpaths, public parks, and common land count as &ldquo;public places&rdquo; under the Road Traffic Act 1988.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      UK EAPC / EPAC Compliance Reference Tool &bull; Reflects GB &amp; NI statutory framework (SI 1983/1168, SI 2015/24, RTA 1988, SR 2020/67). For informational guidance only; not formal legal representation.
+    </footer>
+  </div>
+
+  <script>
+    const DEFAULT_RULES = [
+      {
+        id: 'pedals',
+        category: 'Motor & Power',
+        title: 'Fitted with functional pedals capable of propelling the cycle',
+        law: 'EAPC Regs 1983 (SI 1983/1168) Reg 3 & 4(a)',
+        desc: 'The cycle must have working pedals that can genuinely propel the bike forward by human muscle power alone.',
+        whyUnlawful: 'Without functional pedals capable of propelling the cycle, the vehicle fails the fundamental statutory definition of a "pedal cycle" under Reg 3/4(a). Pegs or dummy pedals turn it into an electric moped/motorcycle requiring DVLA registration, insurance, and a driving licence.'
+      },
+      {
+        id: 'power250',
+        category: 'Motor & Power',
+        title: 'Motor continuous rated power does not exceed 250 Watts',
+        law: 'EAPC (Amendment) Regs 2015 (SI 2015/24) Reg 4(b)',
+        desc: 'Maximum continuous rated output of the electric motor (or combined motors) is 250W or less.',
+        whyUnlawful: 'Any motor with a continuous rated output above 250W (e.g., 500W, 750W, or 1000W hub/mid-drive kits) automatically disqualifies the bike from EAPC status under Reg 4(b)—even if the top speed is electronically restricted to 15.5 mph.'
+      },
+      {
+        id: 'cutoff155',
+        category: 'Speed & Throttle',
+        title: 'Electrical assistance cuts off at or before 15.5 mph (25 km/h)',
+        law: 'EAPC (Amendment) Regs 2015 (SI 2015/24) Reg 4(c)',
+        desc: 'Motor power must progressively reduce and completely cut off once the cycle reaches 15.5 mph (25 km/h), or earlier if the rider stops pedalling.',
+        whyUnlawful: 'If the motor continues assisting above 15.5 mph (25 km/h), the cycle breaches Reg 4(c) and becomes a motor vehicle (Speed Pedelec / moped), requiring type approval, registration plates, motor insurance, and a motorcycle helmet.'
+      },
+      {
+        id: 'noderestrict',
+        category: 'Speed & Throttle',
+        title: 'No derestriction dongle, speed-chip, or "off-road mode" switch',
+        law: 'SI 2015/24 Reg 4(b)-(c) & RTA 1988 s.189',
+        desc: 'The bike is not fitted with a tuning chip, hidden menu unlock, or handlebar switch that raises assistance above 15.5 mph or 250W.',
+        whyUnlawful: 'Under UK enforcement and case law, a cycle equipped with a switchable "off-road mode" or derestriction chip that enables speeds over 15.5 mph or power over 250W does not meet EAPC construction rules on a public road, even if switched to "road mode" when stopped.'
+      },
+      {
+        id: 'throttle',
+        category: 'Speed & Throttle',
+        title: 'Throttle complies with post-1 Jan 2016 UK rules (3.7 mph walk-assist only, or DVSA approved)',
+        law: 'EU Reg 168/2013 & DfT EAPC Guidance (post-1 Jan 2016)',
+        desc: 'For bikes placed on the market on or after 1 January 2016, a twist/thumb throttle may only propel the bike up to 3.7 mph (6 km/h) without pedalling ("walk-assist"), unless the specific bike holds DVSA Motorcycle Single Vehicle Approval (MSVA) or was grandfathered pre-2016.',
+        whyUnlawful: 'A post-2016 e-bike with a "twist-and-go" throttle that propels the bike above 3.7 mph (6 km/h) without pedalling—and lacks DVSA MSVA approval—is classified as an L1e-A powered cycle (motor vehicle), making uninsured road use an offence under RTA 1988 s.143.'
+      },
+      {
+        id: 'plate',
+        category: 'Frame & Markings',
+        title: 'Permanent manufacturer plate/marking displaying power, cut-off speed & voltage/manufacturer',
+        law: 'EAPC Regs 1983 Reg 5A (inserted by SI 2015/24)',
+        desc: 'A durable, visible plate or frame marking states: (1) manufacturer name, (2) maximum continuous rated power (e.g., 250W), and (3) assistance cut-off speed (15.5 mph / 25 km/h) or battery voltage.',
+        whyUnlawful: 'Regulation 5A legally requires every EAPC to carry a permanent plate or frame marking verifying its compliance specifications. Missing or defaced markings breach EAPC construction requirements and prevent roadside verification of lawful status.'
+      },
+      {
+        id: 'brakes',
+        category: 'Safety & Road Use',
+        title: 'Two independent, efficient braking systems (front and rear)',
+        law: 'Pedal Cycles (Construction and Use) Regs 1983 (SI 1983/1176) Reg 7',
+        desc: 'Equipped with two separate braking systems operating independently on the front and rear wheels in good working order.',
+        whyUnlawful: 'All pedal cycles (including EAPCs) with a saddle height of 635mm or more must have two independent, efficient brakes under SI 1983/1176 Reg 7. Riding without compliant brakes is an offence and renders the cycle unroadworthy.'
+      },
+      {
+        id: 'lights',
+        category: 'Safety & Road Use',
+        title: 'Compliant front/rear lights and reflectors fitted (if ridden between sunset and sunrise)',
+        law: 'Road Vehicles Lighting Regulations 1989 (SI 1989/1796) Reg 18',
+        desc: 'At night (between sunset and sunrise), fitted with a clean, working front white light, rear red light, rear red reflector, and amber pedal reflectors.',
+        whyUnlawful: 'Under RVLR 1989, riding an EAPC on a public road between sunset and sunrise without statutory front/rear lamps and BS-compliant reflectors is a road traffic offence punishable by a fixed penalty notice.'
+      },
+      {
+        id: 'age14',
+        category: 'Safety & Road Use',
+        title: 'Rider is aged 14 years or over',
+        law: 'EAPC Regs 1983 (SI 1983/1168) Reg 2 & RTA 1988 s.189',
+        desc: 'Any person riding an EAPC on a public road must be at least 14 years old.',
+        whyUnlawful: 'Under UK law, it is illegal for anyone under 14 to ride an EAPC on a public road (and illegal for an adult to cause or permit an under-14 to do so).'
+      },
+      {
+        id: 'roaduse',
+        category: 'Safety & Road Use',
+        title: 'Ridden only on roads, cycle lanes, and cycle tracks (not pavements/footways)',
+        law: 'Highways Act 1835 s.72 & Roads (Scotland) Act 1984 s.129',
+        desc: 'EAPCs enjoy the same road and cycle-path access as regular bicycles, and are prohibited from riding on pedestrian pavements/footways.',
+        whyUnlawful: 'Riding any pedal cycle or EAPC on a footway alongside a carriageway is an offence under s.72 of the Highways Act 1835 (fixed penalty notice), unless the pavement is explicitly marked as a shared-use cycle track.'
+      }
+    ];
+
+    let state = {
+      mode: 'tick', // 'tick' | 'audit'
+      answers: {},  // id -> 'pass' | 'fail' | 'na' | null
+      customRules: [],
+      showAllNotes: true
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('uk_eapc_inspector_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('uk_eapc_inspector_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getAllRules() {
+      return [...DEFAULT_RULES, ...state.customRules];
+    }
+
+    function setAnswer(id, val) {
+      state.answers[id] = val;
+      saveState();
+      renderRules();
+      updateVerdict();
+    }
+
+    function toggleTick(id, checked) {
+      setAnswer(id, checked ? 'pass' : 'fail');
+    }
+
+    function changeMode(newMode) {
+      state.mode = newMode;
+      saveState();
+      renderRules();
+      updateVerdict();
+    }
+
+    function applyPreset(type) {
+      const rules = getAllRules();
+      if (type === 'lawful') {
+        rules.forEach(r => state.answers[r.id] = 'pass');
+      } else if (type === 'derestricted') {
+        rules.forEach(r => state.answers[r.id] = 'pass');
+        state.answers['cutoff155'] = 'fail';
+        state.answers['noderestrict'] = 'fail';
+      } else if (type === 'highpower') {
+        rules.forEach(r => state.answers[r.id] = 'pass');
+        state.answers['power250'] = 'fail';
+        state.answers['plate'] = 'fail';
+      } else if (type === 'throttle') {
+        rules.forEach(r => state.answers[r.id] = 'pass');
+        state.answers['throttle'] = 'fail';
+      }
+      saveState();
+      renderRules();
+      updateVerdict();
+    }
+
+    function resetAll() {
+      state.answers = {};
+      saveState();
+      renderRules();
+      updateVerdict();
+    }
+
+    function toggleShowAllExplanations() {
+      state.showAllNotes = !state.showAllNotes;
+      saveState();
+      renderRules();
+    }
+
+    function addCustomRule(e) {
+      e.preventDefault();
+      const title = document.getElementById('customTitle').value.trim();
+      const law = document.getElementById('customLaw').value.trim();
+      const why = document.getElementById('customWhy').value.trim();
+      if (!title || !law || !why) return;
+
+      const id = 'custom_' + Date.now();
+      state.customRules.push({
+        id,
+        category: 'Custom',
+        title,
+        law,
+        desc: 'Custom compliance check added by inspector.',
+        whyUnlawful: why,
+        isCustom: true
+      });
+      document.getElementById('customTitle').value = '';
+      document.getElementById('customLaw').value = '';
+      document.getElementById('customWhy').value = '';
+      saveState();
+      renderRules();
+      updateVerdict();
+    }
+
+    function deleteCustomRule(id) {
+      state.customRules = state.customRules.filter(r => r.id !== id);
+      delete state.answers[id];
+      saveState();
+      renderRules();
+      updateVerdict();
+    }
+
+    function updateVerdict() {
+      const rules = getAllRules();
+      const banner = document.getElementById('verdictBanner');
+      const titleEl = document.getElementById('verdictTitle');
+      const statsEl = document.getElementById('verdictStats');
+      const detailEl = document.getElementById('verdictDetail');
+
+      let passCount = 0;
+      let failRules = [];
+      let naCount = 0;
+      let unansweredCount = 0;
+
+      rules.forEach(r => {
+        const ans = state.answers[r.id];
+        if (ans === 'pass') passCount++;
+        else if (ans === 'fail') failRules.push(r);
+        else if (ans === 'na') naCount++;
+        else unansweredCount++;
+      });
+
+      const applicable = rules.length - naCount;
+      statsEl.textContent = `${passCount} / ${applicable} Passed` + (failRules.length ? ` • ${failRules.length} Failed` : '');
+
+      banner.classList.remove('is-lawful', 'is-unlawful', 'is-incomplete');
+
+      if (failRules.length > 0) {
+        banner.classList.add('is-unlawful');
+        titleEl.textContent = 'UNLAWFUL AS AN EAPC — Classified as an Unregistered Motor Vehicle';
+        const failList = failRules.map(r => `<li><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.law)})</li>`).join('');
+        detailEl.innerHTML = `
+          <div>Because <strong>${failRules.length}</strong> requirement(s) failed, this cycle loses its EAPC exemption under <em>RTA 1988 s.189(1)(c)</em> and is treated as a moped/motorcycle. Public road use risks <strong>police seizure (s.165A RTA 1988)</strong>, <strong>6&ndash;8 penalty points &amp; fine for no insurance (s.143)</strong>, and licence/helmet offences:</div>
+          <ul>${failList}</ul>
+        `;
+      } else if (unansweredCount === 0 && applicable > 0) {
+        banner.classList.add('is-lawful');
+        titleEl.textContent = 'LAWFUL UK EAPC — Exempt from Motor Vehicle Registration & Insurance';
+        detailEl.innerHTML = `
+          All applicable statutory requirements under <em>SI 1983/1168 (as amended by SI 2015/24)</em> are satisfied. Treated legally as a pedal cycle: no DVLA registration, VED, MOT, driving licence, or motor insurance required, and permitted on roads and cycle tracks (riders aged 14+).
+        `;
+      } else {
+        banner.classList.add('is-incomplete');
+        titleEl.textContent = `INCOMPLETE CHECK — ${unansweredCount} Requirement(s) Remaining`;
+        detailEl.innerHTML = `
+          Confirm all remaining items below. Every single applicable criterion must be met for the e-bike to qualify as a lawful EAPC on UK roads.
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderRules() {
+      const container = document.getElementById('rulesContainer');
+      const catFilter = document.getElementById('categoryFilter').value;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('modeSelect').value = state.mode;
+
+      const filtered = getAllRules().filter(r => {
+        if (catFilter !== 'ALL' && r.category !== catFilter) return false;
+        if (query) {
+          const blob = `${r.title} ${r.law} ${r.desc} ${r.whyUnlawful} ${r.category}`.toLowerCase();
+          if (!blob.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="panel">No rules match your current filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const ans = state.answers[r.id] || null;
+        const stateClass = ans === 'pass' ? 'state-pass' : ans === 'fail' ? 'state-fail' : ans === 'na' ? 'state-na' : '';
+        const showNote = ans === 'fail' || state.showAllNotes;
+
+        let controlHtml = '';
+        if (state.mode === 'tick') {
+          const checked = ans === 'pass' ? 'checked' : '';
+          controlHtml = `
+            <label class="tick-label">
+              <input type="checkbox" ${checked} onchange="toggleTick('${r.id}', this.checked)" />
+              <span>${ans === 'pass' ? 'Confirmed Lawful' : ans === 'fail' ? 'Non-Compliant (Unlawful)' : 'Tick if Compliant'}</span>
+            </label>
+          `;
+        } else {
+          controlHtml = `
+            <div class="audit-group" role="group" aria-label="Audit status">
+              <button type="button" class="${ans === 'pass' ? 'active-pass' : ''}" onclick="setAnswer('${r.id}', 'pass')">Pass</button>
+              <button type="button" class="${ans === 'fail' ? 'active-fail' : ''}" onclick="setAnswer('${r.id}', 'fail')">Fail</button>
+              <button type="button" class="${ans === 'na' ? 'active-na' : ''}" onclick="setAnswer('${r.id}', 'na')">N/A</button>
+            </div>
+          `;
+        }
+
+        const noteHeading = ans === 'fail'
+          ? `Why This Makes the Bike Unlawful (${escapeHtml(r.law)}):`
+          : `Statutory Requirement &amp; Consequence of Non-Compliance (${escapeHtml(r.law)}):`;
+
+        return `
+          <article class="rule-card ${stateClass}">
+            <div class="rule-header">
+              <div>
+                <div class="rule-meta">
+                  <span class="badge">${escapeHtml(r.category)}</span>
+                  <span class="badge badge-law">${escapeHtml(r.law)}</span>
+                </div>
+                <h2 class="rule-title">${escapeHtml(r.title)}</h2>
+                <p class="rule-desc">${escapeHtml(r.desc)}</p>
+              </div>
+              <div>${controlHtml}</div>
+            </div>
+            ${showNote ? `
+              <div class="law-box">
+                <strong>${noteHeading}</strong>
+                ${escapeHtml(r.whyUnlawful)}
+              </div>
+            ` : ''}
+            ${r.isCustom ? `
+              <div class="rule-actions">
+                <button type="button" class="btn-danger" onclick="deleteCustomRule('${r.id}')">Remove Custom Rule</button>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function switchTab(evt, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      evt.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function copyReport() {
+      const rules = getAllRules();
+      const title = document.getElementById('verdictTitle').textContent;
+      const lines = [
+        `UK EAPC / EPAC COMPLIANCE INSPECTION SUMMARY`,
+        `Status: ${title}`,
+        `Date: ${new Date().toLocaleDateString('en-GB')}`,
+        `--------------------------------------------------`
+      ];
+      rules.forEach((r, idx) => {
+        const ans = state.answers[r.id] || 'UNCHECKED';
+        lines.push(`${idx + 1}. [${ans.toUpperCase()}] ${r.title} (${r.law})`);
+        if (ans === 'fail') {
+          lines.push(`   -> Why Unlawful: ${r.whyUnlawful}`);
+        }
+      });
+      navigator.clipboard.writeText(lines.join('
+')).then(() => {
+        alert('Compliance summary copied to clipboard.');
+      }).catch(() => {
+        alert('Unable to access clipboard automatically.');
+      });
+    }
+
+    loadState();
+    renderRules();
+    updateVerdict();
+  </script>
+</body>
+</html>
