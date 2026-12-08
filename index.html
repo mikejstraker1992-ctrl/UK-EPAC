@@ -930,8 +930,7 @@
           lines.push(`   -> Why Unlawful: ${r.whyUnlawful}`);
         }
       });
-      navigator.clipboard.writeText(lines.join('
-')).then(() => {
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
         alert('Compliance summary copied to clipboard.');
       }).catch(() => {
         alert('Unable to access clipboard automatically.');
