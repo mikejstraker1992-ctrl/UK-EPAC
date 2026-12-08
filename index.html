@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UK EAPC Law" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>UK EAPC / EPAC Law & Compliance Inspector</title>
   <style>
     :root {
@@ -47,21 +53,28 @@
     header.app-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #fff;
-      padding: 1.75rem 1.5rem;
+      padding: 1.5rem 1.5rem;
       border-radius: var(--radius);
       margin-bottom: 1rem;
       box-shadow: var(--shadow);
     }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
     header.app-header h1 {
       margin: 0 0 0.4rem 0;
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       letter-spacing: -0.01em;
     }
     header.app-header p {
       margin: 0;
       color: #cbd5e1;
-      font-size: 0.95rem;
-      max-width: 860px;
+      font-size: 0.94rem;
+      max-width: 840px;
     }
     .terminology-pill {
       display: inline-block;
@@ -73,6 +86,18 @@
       font-size: 0.82rem;
       color: #e2e8f0;
     }
+    .install-btn {
+      background: #16a34a;
+      color: #fff;
+      border: 1px solid #22c55e;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: none;
+    }
+    .install-btn:hover { background: #15803d; }
 
     /* Sticky Verdict Banner */
     .verdict-sticky {
@@ -103,7 +128,7 @@
       gap: 0.75rem;
     }
     .verdict-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -128,6 +153,52 @@
     .verdict-detail ul {
       margin: 0.35rem 0 0 1.2rem;
       padding: 0;
+    }
+
+    /* Primary Action Bar inside Verdict Banner */
+    .verdict-actions {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .btn-email {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #0f172a;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-email:hover { background: #1e293b; }
+    .verdict-sticky.is-unlawful .btn-email {
+      background: var(--fail);
+      border-color: var(--fail);
+    }
+    .verdict-sticky.is-unlawful .btn-email:hover {
+      background: #991b1b;
+    }
+    .btn-new-epac {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #0f172a;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-new-epac:hover {
+      background: #f1f5f9;
     }
 
     /* Toolbar & Presets */
@@ -195,7 +266,7 @@
       gap: 0.5rem;
       align-items: center;
     }
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="email"], select, textarea {
       font-family: inherit;
       font-size: 0.88rem;
       padding: 0.45rem 0.7rem;
@@ -216,9 +287,7 @@
       box-shadow: var(--shadow);
       transition: border-color 0.2s, background-color 0.2s;
     }
-    .rule-card.state-pass {
-      border-left-color: var(--pass);
-    }
+    .rule-card.state-pass { border-left-color: var(--pass); }
     .rule-card.state-fail {
       border-left-color: var(--fail);
       background: #fffafa;
@@ -265,7 +334,6 @@
       color: var(--text-muted);
     }
 
-    /* Toggle Controls */
     .tick-label {
       display: inline-flex;
       align-items: center;
@@ -274,15 +342,15 @@
       font-size: 0.88rem;
       cursor: pointer;
       user-select: none;
-      padding: 0.4rem 0.7rem;
+      padding: 0.45rem 0.75rem;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       white-space: nowrap;
     }
     .tick-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       accent-color: var(--pass);
       cursor: pointer;
     }
@@ -297,15 +365,14 @@
     .audit-group button {
       border: none;
       border-radius: 0;
-      padding: 0.4rem 0.65rem;
-      font-size: 0.8rem;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.82rem;
       background: var(--surface-alt);
     }
     .audit-group button.active-pass { background: var(--pass); color: #fff; }
     .audit-group button.active-fail { background: var(--fail); color: #fff; }
     .audit-group button.active-na { background: var(--na); color: #fff; }
 
-    /* Legal Explanation Box */
     .law-box {
       margin-top: 0.75rem;
       padding: 0.75rem 0.95rem;
@@ -333,7 +400,76 @@
       gap: 0.5rem;
     }
 
-    /* Tabs for Reference Guide */
+    /* Email Findings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.65rem;
+    }
+    .modal-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .modal-field textarea {
+      width: 100%;
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      background: #f8fafc;
+    }
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      justify-content: flex-end;
+      margin-top: 0.85rem;
+    }
+
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -387,23 +523,28 @@
 
     @media (max-width: 640px) {
       .rule-header { flex-direction: column; }
+      .modal-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="app-header">
-      <h1>UK EAPC / EPAC Law &amp; Compliance Inspector</h1>
-      <p>
-        Interactive legal checker for Electrically Assisted Pedal Cycles (EAPCs) in Great Britain (with Northern Ireland alignment notes).
-        Tick or audit each statutory requirement to confirm whether an e-bike is road-legal as a pedal cycle or classified as an unregistered motor vehicle.
-      </p>
+      <div class="header-top">
+        <div>
+          <h1>UK EAPC / EPAC Law &amp; Compliance Inspector</h1>
+          <p>
+            Interactive legal checker for Electrically Assisted Pedal Cycles (EAPCs) in Great Britain (with Northern Ireland alignment notes).
+            Tick or audit each statutory requirement to confirm whether an e-bike is road-legal as a pedal cycle or classified as an unregistered motor vehicle.
+          </p>
+        </div>
+        <button type="button" id="installAppBtn" class="install-btn" onclick="triggerInstall()">+ Install App</button>
+      </div>
       <div class="terminology-pill">
         <strong>Terminology Note:</strong> EU/BS standard <strong>EPAC</strong> (<em>BS EN 15194</em>) corresponds to UK statutory class <strong>EAPC</strong> (<em>SI 1983/1168</em> as amended by <em>SI 2015/24</em> &amp; <em>Road Traffic Act 1988 s.189(1)(c)</em>).
       </div>
     </header>
 
-    <!-- Sticky Verdict Banner -->
     <section id="verdictBanner" class="verdict-sticky is-incomplete" aria-live="polite">
       <div class="verdict-top">
         <div class="verdict-title" id="verdictTitle">Incomplete Inspection</div>
@@ -412,9 +553,12 @@
       <div class="verdict-detail" id="verdictDetail">
         Tick each requirement below to verify full EAPC compliance. Any single failed requirement removes EAPC exemption.
       </div>
+      <div class="verdict-actions">
+        <button type="button" class="btn-email" onclick="openEmailModal()">&#9993; Email Findings</button>
+        <button type="button" class="btn-new-epac" onclick="checkNewEpac()">&#8635; Check a New EPAC</button>
+      </div>
     </section>
 
-    <!-- Controls & Presets -->
     <section class="panel">
       <div class="panel-title">Quick Scenario Presets</div>
       <div class="btn-row">
@@ -452,10 +596,20 @@
       </div>
     </section>
 
-    <!-- Checklist Container -->
     <main id="rulesContainer"></main>
 
-    <!-- Add Custom Rule -->
+    <!-- Bottom Action Bar for Convenience After Scrolling -->
+    <section class="panel" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+      <div>
+        <strong>Finished inspecting this cycle?</strong>
+        <div style="font-size:0.86rem; color:var(--text-muted);">Generate a full legal explanation email or clear the form for another cycle.</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-email" onclick="openEmailModal()">&#9993; Email Findings</button>
+        <button type="button" class="btn-new-epac" onclick="checkNewEpac()">&#8635; Check a New EPAC</button>
+      </div>
+    </section>
+
     <section class="panel">
       <div class="panel-title">Add Custom Inspection Rule (Saved Locally)</div>
       <form class="custom-form" onsubmit="addCustomRule(event)">
@@ -468,7 +622,6 @@
       </form>
     </section>
 
-    <!-- Statutory Reference Guide -->
     <section class="panel">
       <div class="panel-title">UK EAPC Statutory Reference Guide</div>
       <div class="tabs">
@@ -574,8 +727,45 @@
     </section>
 
     <footer>
-      UK EAPC / EPAC Compliance Reference Tool &bull; Reflects GB &amp; NI statutory framework (SI 1983/1168, SI 2015/24, RTA 1988, SR 2020/67). For informational guidance only; not formal legal representation.
+      UK EAPC / EPAC Compliance Reference Tool &bull; Offline-Ready PWA &bull; Reflects GB &amp; NI statutory framework (SI 1983/1168, SI 2015/24, RTA 1988, SR 2020/67). For informational guidance only; not formal legal representation.
     </footer>
+  </div>
+
+  <!-- Email Findings Modal -->
+  <div id="emailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="emailModalTitle">Email Inspection Findings</h2>
+        <button type="button" onclick="closeEmailModal()">&#10005; Close</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-field">
+          <label for="emailToInput">Recipient Email (Optional)</label>
+          <input type="email" id="emailToInput" placeholder="e.g., rider@example.com" />
+        </div>
+        <div class="modal-field">
+          <label for="bikeDescInput">Cycle Make / Model / Frame Ref (Optional)</label>
+          <input type="text" id="bikeDescInput" placeholder="e.g., Black DIY Hub E-Bike / Serial #..." oninput="refreshEmailDraft()" />
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label for="emailSubjectInput">Email Subject</label>
+        <input type="text" id="emailSubjectInput" />
+      </div>
+
+      <div class="modal-field">
+        <label for="emailBodyInput">Generated Legal Explanation Email (Editable)</label>
+        <textarea id="emailBodyInput"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="copyEmailText()">Copy Email Text</button>
+        <button type="button" class="btn-primary" onclick="launchMailClient()">Open in Email App</button>
+        <button type="button" class="btn-new-epac" onclick="closeEmailModal(); checkNewEpac();">&#8635; Check a New EPAC</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -663,11 +853,36 @@
     ];
 
     let state = {
-      mode: 'tick', // 'tick' | 'audit'
-      answers: {},  // id -> 'pass' | 'fail' | 'na' | null
+      mode: 'tick',
+      answers: {},
       customRules: [],
       showAllNotes: true
     };
+
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.style.display = 'inline-block';
+    });
+
+    function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => {
+        deferredPrompt = null;
+        const btn = document.getElementById('installAppBtn');
+        if (btn) btn.style.display = 'none';
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     function loadState() {
       try {
@@ -733,6 +948,18 @@
       saveState();
       renderRules();
       updateVerdict();
+    }
+
+    function checkNewEpac() {
+      resetAll();
+      const catEl = document.getElementById('categoryFilter');
+      const searchEl = document.getElementById('searchInput');
+      const bikeDescEl = document.getElementById('bikeDescInput');
+      if (catEl) catEl.value = 'ALL';
+      if (searchEl) searchEl.value = '';
+      if (bikeDescEl) bikeDescEl.value = '';
+      renderRules();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function toggleShowAllExplanations() {
@@ -914,24 +1141,118 @@
       document.getElementById(tabId).classList.add('active');
     }
 
-    function copyReport() {
+    /* Build detailed legal email explaining why the cycle is not road-legal (or summarizing status) */
+    function buildEmailContent() {
       const rules = getAllRules();
-      const title = document.getElementById('verdictTitle').textContent;
-      const lines = [
-        `UK EAPC / EPAC COMPLIANCE INSPECTION SUMMARY`,
-        `Status: ${title}`,
-        `Date: ${new Date().toLocaleDateString('en-GB')}`,
-        `--------------------------------------------------`
-      ];
-      rules.forEach((r, idx) => {
-        const ans = state.answers[r.id] || 'UNCHECKED';
-        lines.push(`${idx + 1}. [${ans.toUpperCase()}] ${r.title} (${r.law})`);
-        if (ans === 'fail') {
-          lines.push(`   -> Why Unlawful: ${r.whyUnlawful}`);
-        }
+      const failRules = rules.filter(r => state.answers[r.id] === 'fail');
+      const passRules = rules.filter(r => state.answers[r.id] === 'pass');
+      const uncheckedRules = rules.filter(r => !state.answers[r.id]);
+      const bikeDesc = (document.getElementById('bikeDescInput')?.value || '').trim();
+      const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      let subject = '';
+      let body = [];
+
+      if (failRules.length > 0) {
+        subject = `UK EAPC Compliance Findings: Cycle NOT Legal for Public Road Use${bikeDesc ? ' (' + bikeDesc + ')' : ''}`;
+        body.push('Hello,');
+        body.push('');
+        body.push(`Following an inspection under UK Electrically Assisted Pedal Cycle (EAPC) legislation on ${dateStr}${bikeDesc ? ' regarding: ' + bikeDesc : ''}, this cycle DOES NOT meet the statutory requirements to be ridden as an exempt EAPC on public roads or cycle tracks.`);
+        body.push('');
+        body.push('WHY THIS CYCLE IS UNLAWFUL FOR PUBLIC ROAD USE:');
+        body.push('Under Section 189(1)(c) of the Road Traffic Act 1988 and the Electrically Assisted Pedal Cycles Regulations 1983 (SI 1983/1168, as amended by SI 2015/24), an electric bicycle is only exempt from motor vehicle law if it complies with EVERY statutory requirement. Because the requirement(s) below were not met, the cycle loses its EAPC exemption and is legally classified as a motor vehicle (moped/motorcycle):');
+        body.push('');
+
+        failRules.forEach((r, i) => {
+          body.push(`${i + 1}. FAILED: ${r.title}`);
+          body.push(`   Applicable Law: ${r.law}`);
+          body.push(`   Legal Reason: ${r.whyUnlawful}`);
+          body.push('');
+        });
+
+        body.push('LEGAL CONSEQUENCES OF RIDING THIS CYCLE ON A ROAD OR PUBLIC PLACE:');
+        body.push('- Third-Party Insurance (Road Traffic Act 1988, s.143): Using a motor vehicle on a road or public place without valid motor insurance carries 6 to 8 penalty points (endorsed on any current or future driving licence) and a fine.');
+        body.push('- Police Seizure (Road Traffic Act 1988, s.165A): Police have statutory power to seize an uninsured or unlicensed motor vehicle at the roadside.');
+        body.push('- Driving Licence (Road Traffic Act 1988, s.87(1)): Riding without the appropriate moped/motorcycle licence entitlement and CBT carries 3 to 6 penalty points and a fine.');
+        body.push('- Registration, Tax & Helmet (VERA 1994 / Motor Cycles (Protective Helmets) Regs 1998): Unregistered, untaxed motor vehicles without type approval and an approved motorcycle helmet (ECE 22.05/22.06) cannot lawfully be used on public roads.');
+        body.push('');
+        body.push('Note: Non-compliant electric cycles may only be ridden on private land where the public has no access and with the landowner's explicit permission.');
+      } else if (uncheckedRules.length === 0 && passRules.length > 0) {
+        subject = `UK EAPC Compliance Findings: Cycle Verified Road-Legal${bikeDesc ? ' (' + bikeDesc + ')' : ''}`;
+        body.push('Hello,');
+        body.push('');
+        body.push(`Following an inspection on ${dateStr}${bikeDesc ? ' regarding: ' + bikeDesc : ''}, this cycle satisfies all checked statutory requirements under the Electrically Assisted Pedal Cycles Regulations 1983 (SI 1983/1168, as amended by SI 2015/24) and Road Traffic Act 1988 s.189(1)(c).`);
+        body.push('');
+        body.push('Confirmed Compliance Points:');
+        passRules.forEach((r, i) => {
+          body.push(`${i + 1}. [PASS] ${r.title} (${r.law})`);
+        });
+        body.push('');
+        body.push('Provided it remains unmodified and is ridden by a person aged 14 or over in accordance with road traffic and lighting rules, it is exempt from DVLA registration, VED, MOT, driving licence, and motor insurance requirements.');
+      } else {
+        subject = `UK EAPC Compliance Inspection Summary (Incomplete)${bikeDesc ? ' (' + bikeDesc + ')' : ''}`;
+        body.push('Hello,');
+        body.push('');
+        body.push(`Below is the current UK EAPC compliance inspection summary recorded on ${dateStr}${bikeDesc ? ' for: ' + bikeDesc : ''}.`);
+        body.push(`Note: ${uncheckedRules.length} statutory requirement(s) have not yet been verified. Under SI 1983/1168 (as amended by SI 2015/24) and Road Traffic Act 1988 s.189(1)(c), all applicable criteria must be met for road-legal EAPC status.`);
+        body.push('');
+        rules.forEach((r, i) => {
+          const st = (state.answers[r.id] || 'UNCHECKED').toUpperCase();
+          body.push(`${i + 1}. [${st}] ${r.title} (${r.law})`);
+        });
+      }
+
+      body.push('');
+      body.push('Kind regards,');
+
+      return { subject, body: body.join('
+') };
+    }
+
+    function openEmailModal() {
+      refreshEmailDraft();
+      document.getElementById('emailModal').classList.add('open');
+    }
+
+    function closeEmailModal() {
+      document.getElementById('emailModal').classList.remove('open');
+    }
+
+    function refreshEmailDraft() {
+      const { subject, body } = buildEmailContent();
+      document.getElementById('emailSubjectInput').value = subject;
+      document.getElementById('emailBodyInput').value = body;
+    }
+
+    function copyEmailText() {
+      const subject = document.getElementById('emailSubjectInput').value;
+      const body = document.getElementById('emailBodyInput').value;
+      const fullText = `Subject: ${subject}
+
+${body}`;
+      navigator.clipboard.writeText(fullText).then(() => {
+        alert('Email subject and legal explanation copied to clipboard.');
+      }).catch(() => {
+        const ta = document.getElementById('emailBodyInput');
+        ta.select();
+        document.execCommand('copy');
+        alert('Email text copied.');
       });
-      navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        alert('Compliance summary copied to clipboard.');
+    }
+
+    function launchMailClient() {
+      const to = encodeURIComponent(document.getElementById('emailToInput').value.trim());
+      const subject = encodeURIComponent(document.getElementById('emailSubjectInput').value);
+      const body = encodeURIComponent(document.getElementById('emailBodyInput').value);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    function copyReport() {
+      const { subject, body } = buildEmailContent();
+      navigator.clipboard.writeText(`${subject}
+
+${body}`).then(() => {
+        alert('Legal summary copied to clipboard.');
       }).catch(() => {
         alert('Unable to access clipboard automatically.');
       });
